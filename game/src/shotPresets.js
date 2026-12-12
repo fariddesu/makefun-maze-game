@@ -163,7 +163,12 @@ export function buildPresetState(shotName, baseSeed = 20261212) {
 
     state.floatingTexts = [];
     if (breachPoint) {
-      pushFloatingText(state, breachPoint.x, Math.max(0.55, breachPoint.y - 0.65), 'SHORTCUT BREACHED!', '#fde68a');
+      // Offset label cleanly away from both PIN badge and player avatar so zero overlap occurs!
+      const pinDx = breachPoint.x - (state.pin.x + 0.5);
+      const pinDy = breachPoint.y - (state.pin.y + 0.5);
+      const labelY = pinDy < 0 ? Math.max(0.7, breachPoint.y - 0.95) : Math.min(state.maze.rows - 0.5, breachPoint.y + 0.95);
+      const labelX = Math.abs(pinDx) < 1.5 ? breachPoint.x + (pinDx >= 0 ? 1.15 : -1.15) : breachPoint.x;
+      pushFloatingText(state, labelX, labelY, 'SHORTCUT BREACHED!', '#fde68a');
     }
 
     // Cast the longest dramatic multi-bounce Helios Prism beam across the vault!
@@ -176,23 +181,47 @@ export function buildPresetState(shotName, baseSeed = 20261212) {
   }
 
   if (shotName === 'tension') {
-    // Wing III Sunken Cistern: deep inside a cul-de-sac dead end with crimson warning tells & low Solar Dial
+    // Wing III Sunken Cistern: first probe a side dead-end (stamping an uncovered X on Folio!),
+    // then advance into another cul-de-sac tip with crimson warning tells & low Solar Dial
     const state = createVaultRun(2, baseSeed);
     const path = state.maze.optimalPath.slice();
-    walkCells(state, path, Math.floor(path.length * 0.45), 0.9);
+    walkCells(state, path, Math.floor(path.length * 0.28), 0.72);
 
-    // Plant Ariadne Pin at junction before entering a risky cul-de-sac
+    // Probe first dead end & back out so a crisp uncovered red X stays visible on the Folio!
+    const firstDe = walkToAdjacentDeadEndTip(state, 6);
+    if (firstDe && firstDe.length >= 2) {
+      walkCells(state, firstDe, firstDe.length - 1, 0.65);
+      walkCells(state, firstDe.slice().reverse(), firstDe.length - 1, 0.62);
+    }
+
+    // Advance further down the main corridor, plant Ariadne Pin, then push into a second cul-de-sac
+    const nextMain = computeShortestPath(state.maze, state.player.x, state.player.y, state.maze.exit.x, state.maze.exit.y, true);
+    walkCells(state, nextMain, Math.min(5, Math.max(2, nextMain.length - 6)), 0.72);
     triggerAriadnePin(state);
 
-    const dePath = walkToAdjacentDeadEndTip(state, 9);
-    if (dePath && dePath.length >= 2) {
-      walkCells(state, dePath, dePath.length - 1, 0.8);
+    // Find a cul-de-sac tip not yet marked (or nearest tip) and enter it!
+    const { maze, deadEndMap, player } = state;
+    let secondDe = null;
+    for (let y = 0; y < maze.rows; y++) {
+      for (let x = 0; x < maze.cols; x++) {
+        const idx = cellId(x, y, maze.cols);
+        if (!deadEndMap.isDeadEnd[idx] || deadEndMap.stepsToTip[idx] !== 0) continue;
+        if (state.carto.deadEndMarks.has(idx)) continue;
+        const p = computeShortestPath(maze, player.x, player.y, x, y, true);
+        if (p.length >= 2 && p.length <= 10) {
+          if (!secondDe || p.length < secondDe.length) secondDe = p;
+        }
+      }
+    }
+    if (!secondDe) secondDe = walkToAdjacentDeadEndTip(state, 10);
+    if (secondDe && secondDe.length >= 2) {
+      walkCells(state, secondDe, secondDe.length - 1, 0.78);
     }
 
     state.floatingTexts = [];
-    state.carto.backtracks = 5;
+    state.carto.backtracks = Math.max(5, state.carto.backtracks);
     state.solarRemaining = Math.min(state.solarRemaining, state.solarMax * 0.21);
-    pushFloatingText(state, state.player.x + 0.5, Math.max(0.6, state.player.y - 0.2), '-1.4s DEAD END', '#fca5a5');
+    pushFloatingText(state, state.player.x + 0.5, Math.max(0.65, state.player.y - 0.35), '-1.4s DEAD END', '#fca5a5');
     state.selectedTool = 'pin';
     state.bannerTimer = 0;
     state.clock = 9.8;

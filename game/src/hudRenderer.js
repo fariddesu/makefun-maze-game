@@ -234,119 +234,139 @@ export function renderHudAndOverlays(ctx, state, audioMuted) {
     ctx.fillText('WASD/Arrows move · Click wall/aim · E/Right-Click Pin', dockW - 16, dockY + 27);
   }
 
-  // ---- VICTORY / FINISH PLAQUE (lands with route comparison + grade!) ----
+  // ---- DOCKED VICTORY PLAQUE (sits inside lower Cartographer's Folio — maze stays 100% unobstructed!) ----
   if (state.mode === 'finished' && state.summary) {
     const sum = state.summary;
-    const cx = dockW / 2;
-    const cy = VIEWPORT.hudHeight + (VIEWPORT.height - VIEWPORT.hudHeight - VIEWPORT.footerHeight) / 2;
-    const cw = 468;
-    const ch = 336;
-    const x0 = cx - cw / 2;
-    const y0 = cy - ch / 2;
+    const panelX = VIEWPORT.width - VIEWPORT.folioWidth;
+    const x0 = panelX + 24;
+    const y0 = VIEWPORT.hudHeight + 344;
+    const cw = VIEWPORT.folioWidth - 48;
+    const ch = VIEWPORT.height - y0 - 22;
 
-    // Soft vignette behind plaque while keeping revealed maze + Optimal vs Player routes visible around edges!
-    ctx.fillStyle = 'rgba(10, 15, 26, 0.34)';
-    ctx.fillRect(0, VIEWPORT.hudHeight, dockW, VIEWPORT.height - VIEWPORT.hudHeight - VIEWPORT.footerHeight);
-
-    ctx.fillStyle = 'rgba(18, 25, 40, 0.95)';
+    ctx.fillStyle = '#141d2e';
     ctx.beginPath();
-    ctx.roundRect(x0, y0, cw, ch, 14);
+    ctx.roundRect(x0, y0, cw, ch, 10);
     ctx.fill();
     ctx.strokeStyle = PALETTE.folioBrassBright;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    // Grade Seal
-    ctx.fillStyle = '#0f766e';
+    // Grade Seal (top-right inside docked card)
+    const sealX = x0 + cw - 36;
+    const sealY = y0 + 40;
+    ctx.fillStyle = sum.grade.startsWith('S') ? '#0f766e' : sum.grade === 'A' ? '#1d4ed8' : '#b45309';
     ctx.beginPath();
-    ctx.arc(x0 + cw - 54, y0 + 56, 32, 0, Math.PI * 2);
+    ctx.arc(sealX, sealY, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.fillStyle = '#fffbeb';
-    ctx.font = '900 28px Georgia, serif';
+    ctx.font = '900 22px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(sum.grade, x0 + cw - 54, y0 + 57);
+    ctx.fillText(sum.grade, sealX, sealY + 1);
 
     // Header
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#fde68a';
-    ctx.font = '800 12px system-ui, sans-serif';
-    ctx.fillText('SOLAR OCULUS REACHED · VAULT CLEARED', x0 + 26, y0 + 36);
+    ctx.font = '800 10px system-ui, sans-serif';
+    ctx.fillText('SOLAR OCULUS REACHED', x0 + 14, y0 + 26);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 24px Georgia, serif';
-    ctx.fillText(sum.wingName, x0 + 26, y0 + 66);
+    ctx.font = '900 16px Georgia, serif';
+    ctx.fillText(sum.wingName, x0 + 14, y0 + 48);
 
-    // Metrics Grid (2 rows x 3 cols)
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 10px system-ui, sans-serif';
+    const parNote = sum.deltaSteps <= 0 ? 'Beat/Met Par!' : `+${sum.deltaSteps} over Par`;
+    ctx.fillText(`S requires <= Par (${sum.parSteps}) · ${parNote}`, x0 + 14, y0 + 64);
+
+    // Compact 3 rows x 2 cols metrics grid
     const cells = [
       { label: 'FINISH TIME', val: formatRunTime(sum.timeSec), col: '#f8fafc' },
-      { label: 'STEPS / PAR', val: `${sum.steps} / ${sum.parSteps}`, col: sum.deltaSteps <= 4 ? '#5eead4' : '#fde68a' },
+      { label: 'STEPS / PAR', val: `${sum.steps} / ${sum.parSteps}`, col: sum.deltaSteps <= 0 ? '#5eead4' : '#fde68a' },
       { label: 'BACKTRACKS', val: String(sum.backtracks), col: sum.backtracks <= 2 ? '#86efac' : '#fca5a5' },
       { label: 'MAP CHARTED', val: `${sum.mapPct}%`, col: '#fde68a' },
       { label: 'SOLAR LEFT', val: `${sum.solarLeft.toFixed(1)}s`, col: '#fbbf24' },
       { label: 'TOOLS USED', val: `C:${sum.breaches} P:${sum.prisms} A:${sum.pins}`, col: '#cbd5e1' },
     ];
 
+    const colW = (cw - 36) / 2;
     cells.forEach((m, i) => {
-      const colIdx = i % 3;
-      const rowIdx = Math.floor(i / 3);
-      const mx = x0 + 24 + colIdx * 144;
-      const my = y0 + 96 + rowIdx * 68;
+      const colIdx = i % 2;
+      const rowIdx = Math.floor(i / 2);
+      const mx = x0 + 14 + colIdx * (colW + 8);
+      const my = y0 + 76 + rowIdx * 54;
       ctx.fillStyle = '#1e293b';
       ctx.beginPath();
-      ctx.roundRect(mx, my, 134, 56, 8);
+      ctx.roundRect(mx, my, colW, 46, 7);
       ctx.fill();
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 10px system-ui, sans-serif';
+      ctx.font = '700 9px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(m.label, mx + 67, my + 20);
+      ctx.fillText(m.label, mx + colW / 2, my + 16);
       ctx.fillStyle = m.col;
-      ctx.font = '800 17px ui-monospace, monospace';
-      ctx.fillText(m.val, mx + 67, my + 43);
+      ctx.font = '800 15px ui-monospace, monospace';
+      ctx.fillText(m.val, mx + colW / 2, my + 36);
     });
 
-    // Route legend strip
+    // Route color key
+    const keyY = y0 + 248;
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(x0 + 16, keyY - 3, 14, 3);
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 11.5px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Maze revealed behind: Crimson = Your Route · Dashed Teal = Optimal Par Route', cx, y0 + 250);
+    ctx.font = '600 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Your Route', x0 + 36, keyY - 1);
 
-    // Primary & Secondary CTA Buttons
-    const btnY = y0 + 272;
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x0 + cw / 2 + 4, keyY - 1);
+    ctx.lineTo(x0 + cw / 2 + 22, keyY - 1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillText('Optimal Par', x0 + cw / 2 + 28, keyY - 1);
+
+    // Stacked primary + secondary buttons cleanly inside docked Folio card
     const primaryId = sum.hasNextWing ? 'nextWing' : 'seed';
     const primaryLabel = sum.hasNextWing ? 'NEXT WING [ENTER]' : 'NEW SEED RUN [ENTER]';
 
+    const btn1Y = y0 + 270;
     ctx.fillStyle = '#0f766e';
     ctx.beginPath();
-    ctx.roundRect(x0 + 28, btnY, 240, 44, 8);
+    ctx.roundRect(x0 + 14, btn1Y, cw - 28, 38, 7);
     ctx.fill();
     ctx.strokeStyle = '#5eead4';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 14px system-ui, sans-serif';
+    ctx.font = '800 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(primaryLabel, x0 + 148, btnY + 22);
-    buttons.push({ id: primaryId, x: x0 + 28, y: btnY, w: 240, h: 44 });
+    ctx.fillText(primaryLabel, x0 + cw / 2, btn1Y + 19);
+    buttons.push({ id: primaryId, x: x0 + 14, y: btn1Y, w: cw - 28, h: 38 });
 
+    const btn2Y = btn1Y + 46;
     ctx.fillStyle = '#293548';
     ctx.beginPath();
-    ctx.roundRect(x0 + 282, btnY, 158, 44, 8);
+    ctx.roundRect(x0 + 14, btn2Y, cw - 28, 34, 7);
     ctx.fill();
     ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.3;
     ctx.stroke();
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('REPLAY [R]', x0 + 361, btnY + 22);
-    buttons.push({ id: 'retry', x: x0 + 282, y: btnY, w: 158, h: 44 });
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillText('REPLAY WING [R]', x0 + cw / 2, btn2Y + 17);
+    buttons.push({ id: 'retry', x: x0 + 14, y: btn2Y, w: cw - 28, h: 34 });
   }
 
   // ---- ECLIPSE FAILURE OVERLAY (Solar Dial hit 0) ----

@@ -209,14 +209,15 @@ export function renderCartographerFolio(ctx, state) {
     ctx.restore();
   }
 
-  // Dead-end X ink runes recorded on the Folio
+  // Dead-end X ink runes recorded on the Folio (bold crimson X matching legend)
   ctx.save();
   ctx.strokeStyle = PALETTE.vellumDanger;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 2.1;
+  ctx.lineCap = 'round';
   for (const idx of carto.deadEndMarks) {
     const dx = mx0 + ((idx % maze.cols) + 0.5) * cellSize;
     const dy = my0 + (Math.floor(idx / maze.cols) + 0.5) * cellSize;
-    const s = cellSize * 0.24;
+    const s = Math.max(3.5, cellSize * 0.28);
     ctx.beginPath();
     ctx.moveTo(dx - s, dy - s);
     ctx.lineTo(dx + s, dy + s);
@@ -278,6 +279,12 @@ export function renderCartographerFolio(ctx, state) {
     ctx.arc(px, py, Math.max(4, cellSize * 0.3), 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+  }
+
+  // When Vault is finished, lower Folio hosts the docked Victory Summary Plaque (drawn in hudRenderer)
+  // so the full 2.5D maze AND this top Folio route-comparison map both remain 100% unobstructed!
+  if (state.mode === 'finished') {
+    return;
   }
 
   // Map Completion Progress Bar

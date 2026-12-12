@@ -189,11 +189,12 @@ export function completeVaultRun(state, audio) {
 
   const ratio = carto.steps / Math.max(1, maze.parSteps);
   const solarPct = state.solarRemaining / Math.max(1, state.solarMax);
-  let grade = 'B';
-  if (ratio <= 1.15 && carto.backtracks <= 2 && solarPct >= 0.45) grade = 'S+';
-  else if (ratio <= 1.35 && carto.backtracks <= 5 && solarPct >= 0.3) grade = 'S';
-  else if (ratio <= 1.65 && solarPct >= 0.15) grade = 'A';
-  else if (ratio > 2.2) grade = 'C';
+  // Strict Par discipline: S / S+ require meeting or beating Par (steps <= parSteps)!
+  let grade = 'C';
+  if (carto.steps <= maze.parSteps && carto.backtracks === 0 && solarPct >= 0.45) grade = 'S+';
+  else if (carto.steps <= maze.parSteps && carto.backtracks <= 2 && solarPct >= 0.25) grade = 'S';
+  else if (ratio <= 1.25 && solarPct >= 0.18) grade = 'A';
+  else if (ratio <= 1.65) grade = 'B';
 
   state.summary = {
     grade,

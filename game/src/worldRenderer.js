@@ -100,20 +100,28 @@ export function renderVaultWorld(ctx, state, mouse) {
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 2.5, py + 2.5, tile - 5, tile - 5);
 
-        // Dead-end visual foreshadowing: cracked dust & warm warning tint intensifies toward blind tip
+        // Dead-end visual foreshadowing: jagged branching stone fractures & rubble grit (distinct from arrows)
         if (isDead && tipDist >= 0 && tipDist <= 2) {
-          const alpha = tipDist === 0 ? 0.34 : tipDist === 1 ? 0.2 : 0.11;
+          const alpha = tipDist === 0 ? 0.36 : tipDist === 1 ? 0.22 : 0.12;
           ctx.fillStyle = `rgba(184, 72, 48, ${alpha})`;
           ctx.fillRect(px, py, tile, tile);
 
-          // Fine masonry crack marks on floor tile
-          ctx.strokeStyle = `rgba(92, 42, 30, ${alpha + 0.18})`;
-          ctx.lineWidth = 1.2;
+          // Asymmetric branching masonry fracture + corner stone debris specks
+          ctx.strokeStyle = `rgba(92, 42, 30, ${alpha + 0.22})`;
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.moveTo(px + tile * 0.2, py + tile * 0.72);
-          ctx.lineTo(px + tile * 0.48, py + tile * 0.52);
-          ctx.lineTo(px + tile * 0.76, py + tile * 0.64);
+          ctx.moveTo(px + tile * 0.18, py + tile * 0.22);
+          ctx.lineTo(px + tile * 0.42, py + tile * 0.46);
+          ctx.lineTo(px + tile * 0.34, py + tile * 0.78);
+          ctx.moveTo(px + tile * 0.42, py + tile * 0.46);
+          ctx.lineTo(px + tile * 0.74, py + tile * 0.54);
+          ctx.lineTo(px + tile * 0.84, py + tile * 0.76);
           ctx.stroke();
+
+          ctx.fillStyle = `rgba(110, 56, 38, ${alpha + 0.24})`;
+          ctx.fillRect(px + tile * 0.66, py + tile * 0.24, 3, 3);
+          ctx.fillRect(px + tile * 0.22, py + tile * 0.66, 2.5, 2.5);
+          ctx.fillRect(px + tile * 0.72, py + tile * 0.74, 2.5, 2.5);
         }
       } else if (vis === VIS.GLIMPSED) {
         ctx.fillStyle = isAlt ? '#546175' : '#5d6b80';
@@ -346,6 +354,49 @@ export function renderVaultWorld(ctx, state, mouse) {
     ctx.arc(0, 0, tile * 0.12, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+
+    // Celebratory Solar Oculus burst & radiant sunburst rays on Victory!
+    if (state.mode === 'finished') {
+      ctx.save();
+      const burst = ctx.createRadialGradient(ex, ey, tile * 0.2, ex, ey, tile * 2.75);
+      burst.addColorStop(0, 'rgba(254, 249, 195, 0.85)');
+      burst.addColorStop(0.32, 'rgba(251, 191, 36, 0.46)');
+      burst.addColorStop(0.68, 'rgba(20, 184, 166, 0.22)');
+      burst.addColorStop(1, 'rgba(20, 184, 166, 0)');
+      ctx.fillStyle = burst;
+      ctx.beginPath();
+      ctx.arc(ex, ey, tile * 2.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Concentric golden shockwave rings + 12 sunlit celebration rays
+      ctx.translate(ex, ey);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, tile * 0.82, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.58)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, tile * 1.38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let r = 0; r < 12; r++) {
+        const ang = (Math.PI * 2 * r) / 12 + clock * 0.25;
+        const inner = tile * 0.48;
+        const outer = tile * (r % 2 === 0 ? 1.85 : 1.25);
+        ctx.strokeStyle = r % 2 === 0 ? 'rgba(254, 240, 138, 0.72)' : 'rgba(94, 234, 212, 0.55)';
+        ctx.lineWidth = r % 2 === 0 ? 2.6 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+        ctx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   // 7. 2.5D Extruded Masonry Walls (crisp drop shadow + beveled south face + top cap + cracked shortcuts)
@@ -655,12 +706,41 @@ export function renderVaultWorld(ctx, state, mouse) {
     const a = Math.max(0, Math.min(1, f.life / 0.6));
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.font = '800 13px system-ui, sans-serif';
+    ctx.font = '800 12.5px system-ui, sans-serif';
+    const fx = Math.max(ox + 72, Math.min(ox + boardW - 72, ox + f.x * tile));
+    const fy = Math.max(oy + 18, Math.min(oy + boardH - 14, oy + f.y * tile));
+    const tw = ctx.measureText(f.text).width + 14;
+    ctx.fillStyle = 'rgba(13, 19, 32, 0.86)';
+    drawRoundedRect(ctx, fx - tw / 2, fy - 11, tw, 20, 5);
+    ctx.fill();
+    ctx.strokeStyle = f.color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0f172a';
-    ctx.fillText(f.text, ox + f.x * tile + 1, oy + f.y * tile + 1);
+    ctx.textBaseline = 'middle';
     ctx.fillStyle = f.color;
-    ctx.fillText(f.text, ox + f.x * tile, oy + f.y * tile);
+    ctx.fillText(f.text, fx, fy - 0.5);
+    ctx.restore();
+  }
+
+  // Celebratory route-comparison legend strip at top of revealed vault on Victory (leaves maze 100% open!)
+  if (state.mode === 'finished') {
+    const msg = 'VAULT CLEARED · CRIMSON = YOUR ROUTE · DASHED TEAL = OPTIMAL PAR ROUTE';
+    ctx.save();
+    ctx.font = '800 12px system-ui, sans-serif';
+    const bw = Math.min(boardW - 20, ctx.measureText(msg).width + 30);
+    const bx = ox + (boardW - bw) / 2;
+    const by = oy + 8;
+    ctx.fillStyle = 'rgba(13, 22, 36, 0.92)';
+    drawRoundedRect(ctx, bx, by, bw, 28, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(msg, bx + bw / 2, by + 14);
     ctx.restore();
   }
 
