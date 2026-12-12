@@ -27,10 +27,31 @@ function syncAssetTree(sourceDir: string, targetDir: string): void {
   }
 }
 
+function validateSourceInputs(gameDir: string, shotsDir: string): boolean {
+  const indexHtml = join(gameDir, 'index.html');
+  if (!existsSync(indexHtml)) {
+    console.error(`Solstice Vault packaging failed: missing required entrypoint ${indexHtml}`);
+    process.exitCode = 1;
+    return false;
+  }
+  if (!existsSync(shotsDir)) {
+    console.error(`Solstice Vault packaging failed: missing screenshots directory ${shotsDir}`);
+    process.exitCode = 1;
+    return false;
+  }
+  return true;
+}
+
 function packageEntry(): void {
+  const sourceGame = join(ROOT_DIR, 'game');
+  const sourceShots = join(ROOT_DIR, 'screenshots');
+  if (!validateSourceInputs(sourceGame, sourceShots)) {
+    return;
+  }
+
   mkdirSync(OUTPUT_DIR, { recursive: true });
-  syncAssetTree(join(ROOT_DIR, 'game'), join(OUTPUT_DIR, 'game'));
-  syncAssetTree(join(ROOT_DIR, 'screenshots'), join(OUTPUT_DIR, 'screenshots'));
+  syncAssetTree(sourceGame, join(OUTPUT_DIR, 'game'));
+  syncAssetTree(sourceShots, join(OUTPUT_DIR, 'screenshots'));
 
   try {
     const dossierPayload = buildDossier(OUTPUT_DIR, SUBMISSION_CAPS);
