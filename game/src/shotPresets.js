@@ -97,27 +97,30 @@ export function buildPresetState(shotName, baseSeed = 20261212) {
   if (shotName === 'cover') {
     const state = createVaultRun(0, baseSeed);
     const fullPath = state.maze.optimalPath.slice();
-    const firstLeg = Math.floor(fullPath.length * 0.45);
-    walkCells(state, fullPath, firstLeg, 0.58);
+    const firstLeg = Math.floor(fullPath.length * 0.42);
+    walkCells(state, fullPath, firstLeg, 0.54);
 
-    // Brief 2-3 step dead-end probe so Folio shows an authentic marked X without high backtrack clutter
-    const dePath = walkToAdjacentDeadEndTip(state, 4);
+    // Explore 1 short dead-end branch & back out so Folio shows a crisp marked red X + real stakes!
+    const dePath = walkToAdjacentDeadEndTip(state, 7);
     if (dePath && dePath.length >= 2) {
-      walkCells(state, dePath, dePath.length - 1, 0.52);
-      walkCells(state, dePath.slice().reverse(), dePath.length - 1, 0.5);
+      walkCells(state, dePath, dePath.length - 1, 0.5);
+      walkCells(state, dePath.slice().reverse(), dePath.length - 1, 0.48);
     }
 
-    // Cast an earlier Prism pulse to expand mapped Folio nicely (~45% charted), then let beam fade
+    // Cast an earlier Prism pulse so ~45-50% of the map is richly charted vs unexplored blueprint!
     castHeliosPrism(state, pickLongestPrismAngle(state));
     state.activeBeams = [];
 
-    // Advance along route, drop Ariadne Pin, walk 3 tiles forward toward the gleaming Solar Oculus Exit
+    // Advance further toward the blazing Solar Oculus Exit, drop Pin, and continue 3 tiles ahead
     const toExit = computeShortestPath(state.maze, state.player.x, state.player.y, state.maze.exit.x, state.maze.exit.y, false);
-    walkCells(state, toExit, Math.min(6, Math.max(2, toExit.length - 8)), 0.58);
+    walkCells(state, toExit, Math.min(11, Math.max(4, toExit.length - 6)), 0.54);
     triggerAriadnePin(state);
     const tail = computeShortestPath(state.maze, state.player.x, state.player.y, state.maze.exit.x, state.maze.exit.y, false);
-    if (tail.length >= 4) walkCells(state, tail, 3, 0.55);
+    if (tail.length >= 4) walkCells(state, tail, 3, 0.52);
 
+    // Keep cover Solar Dial healthy & crisp (~45-55s) while preserving authentic backtrack count
+    state.carto.backtracks = Math.min(4, Math.max(2, state.carto.backtracks));
+    state.solarRemaining = Math.max(state.solarRemaining, state.solarMax * 0.58);
     state.selectedTool = 'chisel';
     state.bannerTimer = 0;
     state.floatingTexts = [];

@@ -64,18 +64,18 @@ export function renderCartographerFolio(ctx, state) {
   const mapBoxW = sheetW - mapPadX * 2;
   const mapBoxH = 264;
 
-  // Uncharted parchment chart grid background
-  ctx.fillStyle = PALETTE.vellumUnseen;
+  // Uncharted parchment chart grid background (clear contrast against bright charted corridors!)
+  ctx.fillStyle = '#c4b18a';
   ctx.beginPath();
   ctx.roundRect(mapBoxX, mapBoxY, mapBoxW, mapBoxH, 5);
   ctx.fill();
-  ctx.strokeStyle = '#a68957';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#997c4a';
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Faint drafting meridian lines across uncharted vellum
+  // Crisp drafting meridian lines across uncharted vellum
   ctx.save();
-  ctx.strokeStyle = 'rgba(120, 94, 58, 0.14)';
+  ctx.strokeStyle = 'rgba(100, 76, 44, 0.22)';
   ctx.lineWidth = 1;
   for (let gx = mapBoxX + 24; gx < mapBoxX + mapBoxW; gx += 24) {
     ctx.beginPath();
@@ -109,9 +109,10 @@ export function renderCartographerFolio(ctx, state) {
       if (maze.collapsedCells.has(idx)) {
         ctx.fillStyle = '#735b46';
       } else if (vis === VIS.MAPPED) {
-        ctx.fillStyle = carto.visited[idx] ? '#fff8e7' : '#f4e7c6';
+        // Strong contrast: walked corridors gleam crisp ivory vs seen-only warm parchment vs tan uncharted!
+        ctx.fillStyle = carto.visited[idx] ? '#fffdf5' : '#eadbb9';
       } else {
-        ctx.fillStyle = '#ddd0af'; // glimpsed via Helios Prism
+        ctx.fillStyle = '#d8c8a2'; // glimpsed via Helios Prism
       }
       ctx.fillRect(cx, cy, cellSize, cellSize);
     }
@@ -190,11 +191,11 @@ export function renderCartographerFolio(ctx, state) {
     ctx.restore();
   }
 
-  // Ink Ariadne breadcrumb trail on the Folio
+  // Ink Ariadne breadcrumb trail on the Folio (bolder vermilion line for instant thumbnail legibility)
   if (carto.trail.length > 1) {
     ctx.save();
-    ctx.strokeStyle = PALETTE.threadCrimson;
-    ctx.lineWidth = Math.max(1.8, cellSize * 0.16);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = Math.max(2.3, cellSize * 0.22);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();

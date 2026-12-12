@@ -89,14 +89,16 @@ export function renderVaultWorld(ctx, state, mouse) {
         const isDead = deadEndMap.isDeadEnd[idx] === 1;
         const tipDist = deadEndMap.stepsToTip[idx];
         if (carto.visited[idx]) {
-          ctx.fillStyle = isAlt ? '#e2d2b2' : '#eadbc0';
+          // Bright sunlit ivory-gold for walked corridors (high contrast vs unwalked & unexplored!)
+          ctx.fillStyle = isAlt ? '#f4e8ca' : '#faf0d7';
         } else {
-          ctx.fillStyle = isAlt ? PALETTE.floorLitAlt : PALETTE.floorLit;
+          // Cooler sandstone tone for seen-but-unwalked corridors
+          ctx.fillStyle = isAlt ? '#cfc09e' : '#d8cab0';
         }
         ctx.fillRect(px, py, tile, tile);
 
-        // Subtle sandstone paver inlay lines
-        ctx.strokeStyle = 'rgba(130, 108, 74, 0.16)';
+        // Subtle sandstone paver inlay lines (warm gold on visited, muted on seen)
+        ctx.strokeStyle = carto.visited[idx] ? 'rgba(180, 134, 58, 0.24)' : 'rgba(105, 88, 62, 0.18)';
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 2.5, py + 2.5, tile - 5, tile - 5);
 
@@ -124,18 +126,29 @@ export function renderVaultWorld(ctx, state, mouse) {
           ctx.fillRect(px + tile * 0.72, py + tile * 0.74, 2.5, 2.5);
         }
       } else if (vis === VIS.GLIMPSED) {
-        ctx.fillStyle = isAlt ? '#546175' : '#5d6b80';
+        // Prism-glimpsed corridors read clearly as illuminated stone survey tiles
+        ctx.fillStyle = isAlt ? '#6a7a93' : '#7486a1';
         ctx.fillRect(px, py, tile, tile);
-        ctx.strokeStyle = 'rgba(255, 215, 130, 0.14)';
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.24)';
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
       } else {
-        // Twilight observatory shadow — dim architectural silhouette remains readable!
-        ctx.fillStyle = isAlt ? '#202a3d' : '#243045';
+        // Unexplored blueprint survey grid (readable map texture, never dark empty space!)
+        ctx.fillStyle = isAlt ? '#24344d' : '#293b56';
         ctx.fillRect(px, py, tile, tile);
-        ctx.strokeStyle = 'rgba(130, 160, 210, 0.06)';
+        ctx.strokeStyle = 'rgba(148, 196, 232, 0.17)';
         ctx.lineWidth = 1;
-        ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+        ctx.strokeRect(px + 0.5, py + 0.5, tile - 1, tile - 1);
+        // Fine cartographic sub-crosshair tick at tile center
+        const mcx = px + tile * 0.5;
+        const mcy = py + tile * 0.5;
+        ctx.strokeStyle = 'rgba(214, 180, 114, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(mcx - 3.5, mcy);
+        ctx.lineTo(mcx + 3.5, mcy);
+        ctx.moveTo(mcx, mcy - 3.5);
+        ctx.lineTo(mcx, mcy + 3.5);
+        ctx.stroke();
       }
 
       // Fragile flagstone pattern (Wings III+)
@@ -172,6 +185,57 @@ export function renderVaultWorld(ctx, state, mouse) {
         ctx.restore();
       }
     }
+  }
+
+  // 1b. Engraved topographic survey contour arcs & major meridian lines across unexplored blueprint
+  // Draws the eye toward the Solar Oculus and ensures unexplored area reads as a live chart in thumbnails!
+  {
+    const ex = ox + (maze.exit.x + 0.5) * tile;
+    const ey = oy + (maze.exit.y + 0.5) * tile;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ox, oy, boardW, boardH);
+    ctx.clip();
+
+    // Clip contour arcs strictly to unexplored tiles so explored sunlit stone stays razor-clean
+    ctx.beginPath();
+    for (let y = 0; y < maze.rows; y++) {
+      for (let x = 0; x < maze.cols; x++) {
+        if (carto.visibility[cellId(x, y, maze.cols)] === VIS.UNSEEN) {
+          ctx.rect(ox + x * tile, oy + y * tile, tile, tile);
+        }
+      }
+    }
+    ctx.clip();
+
+    // Major architectural blueprint meridian rules every 2 tiles
+    ctx.strokeStyle = 'rgba(148, 210, 240, 0.16)';
+    ctx.lineWidth = 1;
+    for (let x = 2; x < maze.cols; x += 2) {
+      ctx.beginPath();
+      ctx.moveTo(ox + x * tile, oy);
+      ctx.lineTo(ox + x * tile, oy + boardH);
+      ctx.stroke();
+    }
+    for (let y = 2; y < maze.rows; y += 2) {
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + y * tile);
+      ctx.lineTo(ox + boardW, oy + y * tile);
+      ctx.stroke();
+    }
+
+    // Concentric astrolabe elevation contour rings radiating outward from the Solar Oculus
+    const maxRadius = Math.hypot(boardW, boardH);
+    for (let r = tile * 1.4; r < maxRadius; r += tile * 1.55) {
+      ctx.strokeStyle = r < tile * 4.8 ? 'rgba(45, 212, 191, 0.24)' : 'rgba(214, 180, 114, 0.16)';
+      ctx.lineWidth = r < tile * 4.8 ? 1.5 : 1.1;
+      ctx.setLineDash(r < tile * 4.8 ? [8, 5] : [4, 7]);
+      ctx.beginPath();
+      ctx.arc(ex, ey, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   // 2. Entrance stone medallion
@@ -211,13 +275,14 @@ export function renderVaultWorld(ctx, state, mouse) {
     ctx.restore();
   }
 
-  // 4. Ariadne Crimson Breadcrumb Thread (player's live route through the labyrinth)
+  // 4. Ariadne Crimson Breadcrumb Thread (high-contrast dual-stroke trail so explored path pops in thumbnails!)
   if (carto.trail.length > 1) {
     ctx.save();
-    ctx.strokeStyle = state.mode === 'finished' ? 'rgba(239, 68, 68, 0.92)' : 'rgba(217, 72, 59, 0.78)';
-    ctx.lineWidth = Math.max(state.mode === 'finished' ? 3.4 : 2.8, tile * 0.095);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    // Soft warm halo underlay for crisp separation against stone pavers
+    ctx.strokeStyle = state.mode === 'finished' ? 'rgba(255, 248, 231, 0.62)' : 'rgba(255, 250, 235, 0.72)';
+    ctx.lineWidth = Math.max(6.2, tile * 0.18);
     ctx.beginPath();
     for (let i = 0; i < carto.trail.length; i++) {
       const pt = carto.trail[i];
@@ -226,6 +291,11 @@ export function renderVaultWorld(ctx, state, mouse) {
       if (i === 0 || pt.warp) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
+    ctx.stroke();
+
+    // Bold vermilion-crimson Ariadne thread
+    ctx.strokeStyle = state.mode === 'finished' ? 'rgba(239, 68, 68, 0.96)' : 'rgba(220, 56, 44, 0.92)';
+    ctx.lineWidth = Math.max(3.8, tile * 0.115);
     ctx.stroke();
     ctx.restore();
   }
@@ -316,80 +386,109 @@ export function renderVaultWorld(ctx, state, mouse) {
     ctx.restore();
   }
 
-  // 6. RADIANT SOLAR OCULUS EXIT (orb drawn under walls; badge drawn above walls in step 7b!)
+  // 6. RADIANT SOLAR OCULUS EXIT (luminous multi-layer beacon + sunburst rays visible even in tiny thumbnails!)
   {
     const ex = ox + (maze.exit.x + 0.5) * tile;
     const ey = oy + (maze.exit.y + 0.5) * tile;
-    const pulse = 1 + Math.sin(clock * 3.2) * 0.08;
+    const pulse = 1 + Math.sin(clock * 3.2) * 0.07;
     const locked = !maze.gateOpen;
 
     ctx.save();
-    const aura = ctx.createRadialGradient(ex, ey, 4, ex, ey, tile * 1.15 * pulse);
-    aura.addColorStop(0, locked ? 'rgba(245, 158, 11, 0.72)' : 'rgba(251, 191, 36, 0.92)');
-    aura.addColorStop(0.45, locked ? 'rgba(217, 119, 6, 0.30)' : 'rgba(20, 184, 166, 0.45)');
-    aura.addColorStop(1, 'rgba(20, 184, 166, 0)');
-    ctx.fillStyle = aura;
+    // Wide outer atmospheric beacon glow (immediately draws eye at 768x480 and 256x160!)
+    const outerAura = ctx.createRadialGradient(ex, ey, tile * 0.15, ex, ey, tile * 2.25 * pulse);
+    outerAura.addColorStop(0, locked ? 'rgba(251, 191, 36, 0.92)' : 'rgba(254, 249, 195, 0.98)');
+    outerAura.addColorStop(0.24, locked ? 'rgba(245, 158, 11, 0.56)' : 'rgba(251, 191, 36, 0.72)');
+    outerAura.addColorStop(0.55, locked ? 'rgba(217, 119, 6, 0.24)' : 'rgba(20, 184, 166, 0.42)');
+    outerAura.addColorStop(1, 'rgba(20, 184, 166, 0)');
+    ctx.fillStyle = outerAura;
     ctx.beginPath();
-    ctx.arc(ex, ey, tile * 1.15 * pulse, 0, Math.PI * 2);
+    ctx.arc(ex, ey, tile * 2.25 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rotating outer brass & turquoise astrolabe ring
+    // Live 8-ray compass sunburst & shockwave halo around Solar Oculus during gameplay
     ctx.translate(ex, ey);
-    ctx.rotate(clock * 0.75);
-    ctx.strokeStyle = locked ? '#f59e0b' : PALETTE.exitOuter;
-    ctx.lineWidth = 3.2;
-    ctx.setLineDash([7, 4]);
+    for (let r = 0; r < 8; r++) {
+      const ang = (Math.PI * 2 * r) / 8 + clock * 0.22;
+      const inner = tile * 0.42;
+      const outer = tile * (r % 2 === 0 ? 1.18 : 0.84) * pulse;
+      ctx.strokeStyle = locked
+        ? r % 2 === 0
+          ? 'rgba(253, 224, 71, 0.72)'
+          : 'rgba(245, 158, 11, 0.52)'
+        : r % 2 === 0
+          ? 'rgba(254, 243, 199, 0.85)'
+          : 'rgba(45, 212, 191, 0.72)';
+      ctx.lineWidth = r % 2 === 0 ? 2.6 : 1.7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+      ctx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+      ctx.stroke();
+    }
+
+    // Outer luminous turquoise ring
+    ctx.strokeStyle = locked ? 'rgba(251, 191, 36, 0.65)' : 'rgba(94, 234, 212, 0.78)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.38, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.62 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating outer brass & turquoise astrolabe ring
+    ctx.rotate(clock * 0.75);
+    ctx.strokeStyle = locked ? '#fbbf24' : PALETTE.exitOuter;
+    ctx.lineWidth = 3.6;
+    ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, tile * 0.41, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
     // Inner molten-gold sun core
     ctx.fillStyle = PALETTE.exitCore;
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.24, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.27, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#fffbeb';
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.12, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.14, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
     // Celebratory Solar Oculus burst & radiant sunburst rays on Victory!
     if (state.mode === 'finished') {
       ctx.save();
-      const burst = ctx.createRadialGradient(ex, ey, tile * 0.2, ex, ey, tile * 2.75);
-      burst.addColorStop(0, 'rgba(254, 249, 195, 0.85)');
-      burst.addColorStop(0.32, 'rgba(251, 191, 36, 0.46)');
-      burst.addColorStop(0.68, 'rgba(20, 184, 166, 0.22)');
+      const burst = ctx.createRadialGradient(ex, ey, tile * 0.2, ex, ey, tile * 2.95);
+      burst.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
+      burst.addColorStop(0.32, 'rgba(251, 191, 36, 0.52)');
+      burst.addColorStop(0.68, 'rgba(20, 184, 166, 0.28)');
       burst.addColorStop(1, 'rgba(20, 184, 166, 0)');
       ctx.fillStyle = burst;
       ctx.beginPath();
-      ctx.arc(ex, ey, tile * 2.75, 0, Math.PI * 2);
+      ctx.arc(ex, ey, tile * 2.95, 0, Math.PI * 2);
       ctx.fill();
 
       // Concentric golden shockwave rings + 12 sunlit celebration rays
       ctx.translate(ex, ey);
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.8)';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(0, 0, tile * 0.82, 0, Math.PI * 2);
+      ctx.arc(0, 0, tile * 0.92, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(94, 234, 212, 0.58)';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.65)';
+      ctx.lineWidth = 2;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.arc(0, 0, tile * 1.38, 0, Math.PI * 2);
+      ctx.arc(0, 0, tile * 1.48, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
       for (let r = 0; r < 12; r++) {
         const ang = (Math.PI * 2 * r) / 12 + clock * 0.25;
-        const inner = tile * 0.48;
-        const outer = tile * (r % 2 === 0 ? 1.85 : 1.25);
-        ctx.strokeStyle = r % 2 === 0 ? 'rgba(254, 240, 138, 0.72)' : 'rgba(94, 234, 212, 0.55)';
-        ctx.lineWidth = r % 2 === 0 ? 2.6 : 1.6;
+        const inner = tile * 0.52;
+        const outer = tile * (r % 2 === 0 ? 1.95 : 1.35);
+        ctx.strokeStyle = r % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(94, 234, 212, 0.62)';
+        ctx.lineWidth = r % 2 === 0 ? 2.8 : 1.8;
         ctx.beginPath();
         ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
         ctx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
@@ -469,13 +568,13 @@ export function renderVaultWorld(ctx, state, mouse) {
       return;
     }
 
-    // Standard beveled architectural stone wall
-    ctx.fillStyle = lit ? PALETTE.wallBevel : '#263247';
+    // Standard beveled architectural stone wall (blueprint edge highlight stays crisp on unexplored cells!)
+    ctx.fillStyle = lit ? PALETTE.wallBevel : '#2c3d59';
     ctx.fillRect(rx, ry + bevelH, rw, rh);
-    ctx.fillStyle = lit ? PALETTE.wallTop : '#161e2e';
+    ctx.fillStyle = lit ? PALETTE.wallTop : '#192538';
     ctx.fillRect(rx, ry, rw, rh);
     // Crisp top specular highlight edge for instant figure-ground readability
-    ctx.fillStyle = lit ? PALETTE.wallTopHighlight : 'rgba(90, 112, 148, 0.28)';
+    ctx.fillStyle = lit ? PALETTE.wallTopHighlight : 'rgba(136, 178, 222, 0.36)';
     ctx.fillRect(rx + 1, ry + 1, rw - 2, 2);
   }
 
@@ -522,18 +621,21 @@ export function renderVaultWorld(ctx, state, mouse) {
     const locked = !maze.gateOpen;
     const badgeText = locked ? 'SEALED EXIT' : 'EXIT';
     ctx.save();
-    ctx.font = '800 11px system-ui, sans-serif';
-    const tw = ctx.measureText(badgeText).width + 14;
+    ctx.font = '900 12px system-ui, sans-serif';
+    const tw = ctx.measureText(badgeText).width + 18;
     // Flip below the orb when exit sits on row 0 so the badge never clips the top frame!
-    const badgeY = maze.exit.y === 0 ? ey + tile * 0.62 : ey - tile * 0.62;
+    const badgeY = maze.exit.y === 0 ? ey + tile * 0.66 : ey - tile * 0.66;
     const bx = Math.max(ox + 4, Math.min(ox + boardW - tw - 4, ex - tw / 2));
-    ctx.fillStyle = locked ? 'rgba(120, 53, 15, 0.96)' : 'rgba(13, 118, 110, 0.96)';
-    drawRoundedRect(ctx, bx, badgeY - 9.5, tw, 19, 5);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = locked ? 'rgba(120, 53, 15, 0.96)' : 'rgba(13, 128, 118, 0.98)';
+    drawRoundedRect(ctx, bx, badgeY - 10.5, tw, 21, 5);
     ctx.fill();
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = 1.4;
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
-    ctx.fillStyle = '#fffbeb';
+    ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(badgeText, bx + tw / 2, badgeY);
