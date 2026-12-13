@@ -41,27 +41,32 @@ export function renderVaultWorld(ctx, state, mouse) {
   const layout = computeVaultLayout(maze);
   const { ox, oy, tile, boardW, boardH } = layout;
 
-  // Deep architectural observatory chamber backdrop
+  // Celestial lapis-gold observatory chamber backdrop
   const bgGrad = ctx.createRadialGradient(
-    ox + boardW * 0.55,
-    oy + boardH * 0.45,
-    40,
+    ox + boardW * 0.72,
+    oy + boardH * 0.48,
+    36,
     ox + boardW * 0.5,
     oy + boardH * 0.5,
-    boardW * 0.78,
+    boardW * 0.82,
   );
-  bgGrad.addColorStop(0, '#1a2335');
-  bgGrad.addColorStop(1, '#0e131e');
+  bgGrad.addColorStop(0, '#233252');
+  bgGrad.addColorStop(0.55, '#162138');
+  bgGrad.addColorStop(1, '#0c1322');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, VIEWPORT.hudHeight, VIEWPORT.width - VIEWPORT.folioWidth, VIEWPORT.height - VIEWPORT.hudHeight);
 
-  // Subtle brass plinth frame around the vault
+  // Burnished solar-gold double plinth frame around the observatory vault
   ctx.save();
-  ctx.fillStyle = '#0a0f18';
-  drawRoundedRect(ctx, ox - 10, oy - 10, boardW + 20, boardH + 22, 10);
+  ctx.fillStyle = '#090f1d';
+  drawRoundedRect(ctx, ox - 11, oy - 11, boardW + 22, boardH + 24, 10);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(199, 154, 75, 0.55)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = PALETTE.folioBrassBright;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(217, 164, 65, 0.35)';
+  ctx.lineWidth = 1;
+  drawRoundedRect(ctx, ox - 6, oy - 6, boardW + 12, boardH + 14, 7);
   ctx.stroke();
   ctx.restore();
 
@@ -89,17 +94,17 @@ export function renderVaultWorld(ctx, state, mouse) {
         const isDead = deadEndMap.isDeadEnd[idx] === 1;
         const tipDist = deadEndMap.stepsToTip[idx];
         if (carto.visited[idx]) {
-          // Bright sunlit ivory-gold for walked corridors (high contrast vs unwalked & unexplored!)
-          ctx.fillStyle = isAlt ? '#f4e8ca' : '#faf0d7';
+          // Warm sunlit alabaster-gold for walked corridors (distinct solar observatory identity!)
+          ctx.fillStyle = isAlt ? '#faf0d2' : '#fff7e0';
         } else {
-          // Cooler sandstone tone for seen-but-unwalked corridors
-          ctx.fillStyle = isAlt ? '#cfc09e' : '#d8cab0';
+          // Sun-baked travertine sandstone for seen-but-unwalked corridors
+          ctx.fillStyle = isAlt ? '#dac9a3' : '#e3d4b1';
         }
         ctx.fillRect(px, py, tile, tile);
 
-        // Subtle sandstone paver inlay lines (warm gold on visited, muted on seen)
-        ctx.strokeStyle = carto.visited[idx] ? 'rgba(180, 134, 58, 0.24)' : 'rgba(105, 88, 62, 0.18)';
-        ctx.lineWidth = 1;
+        // Burnished gold mosaic tile inlay seams on walked corridors
+        ctx.strokeStyle = carto.visited[idx] ? 'rgba(217, 158, 42, 0.36)' : 'rgba(145, 114, 62, 0.22)';
+        ctx.lineWidth = 1.1;
         ctx.strokeRect(px + 2.5, py + 2.5, tile - 5, tile - 5);
 
         // Dead-end visual foreshadowing: jagged branching stone fractures & rubble grit (distinct from arrows)
@@ -126,23 +131,23 @@ export function renderVaultWorld(ctx, state, mouse) {
           ctx.fillRect(px + tile * 0.72, py + tile * 0.74, 2.5, 2.5);
         }
       } else if (vis === VIS.GLIMPSED) {
-        // Prism-glimpsed corridors read clearly as illuminated stone survey tiles
-        ctx.fillStyle = isAlt ? '#6a7a93' : '#7486a1';
+        // Prism-glimpsed corridors shimmer with pale solar-gold dust over slate stone
+        ctx.fillStyle = isAlt ? '#687694' : '#7484a3';
         ctx.fillRect(px, py, tile, tile);
-        ctx.strokeStyle = 'rgba(254, 240, 138, 0.24)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
+        ctx.lineWidth = 1.1;
         ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
       } else {
-        // Unexplored blueprint survey grid (readable map texture, never dark empty space!)
-        ctx.fillStyle = isAlt ? '#24344d' : '#293b56';
+        // Celestial Lapis & Gilded Solar Blueprint grid (unmistakably observatory, zero murky lantern green!)
+        ctx.fillStyle = isAlt ? '#1e2c4a' : '#243456';
         ctx.fillRect(px, py, tile, tile);
-        ctx.strokeStyle = 'rgba(148, 196, 232, 0.17)';
+        ctx.strokeStyle = 'rgba(232, 188, 96, 0.17)';
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 0.5, py + 0.5, tile - 1, tile - 1);
-        // Fine cartographic sub-crosshair tick at tile center
+        // Fine gilded astrolabe star-tick at tile center
         const mcx = px + tile * 0.5;
         const mcy = py + tile * 0.5;
-        ctx.strokeStyle = 'rgba(214, 180, 114, 0.14)';
+        ctx.strokeStyle = 'rgba(251, 207, 102, 0.20)';
         ctx.beginPath();
         ctx.moveTo(mcx - 3.5, mcy);
         ctx.lineTo(mcx + 3.5, mcy);
@@ -208,8 +213,8 @@ export function renderVaultWorld(ctx, state, mouse) {
     }
     ctx.clip();
 
-    // Major architectural blueprint meridian rules every 2 tiles
-    ctx.strokeStyle = 'rgba(148, 210, 240, 0.16)';
+    // Major gilded observatory meridian rules every 2 tiles
+    ctx.strokeStyle = 'rgba(246, 208, 116, 0.20)';
     ctx.lineWidth = 1;
     for (let x = 2; x < maze.cols; x += 2) {
       ctx.beginPath();
@@ -224,12 +229,12 @@ export function renderVaultWorld(ctx, state, mouse) {
       ctx.stroke();
     }
 
-    // Concentric astrolabe elevation contour rings radiating outward from the Solar Oculus
+    // Concentric gilded solar-ecliptic contour arcs radiating outward from the Solar Oculus
     const maxRadius = Math.hypot(boardW, boardH);
     for (let r = tile * 1.4; r < maxRadius; r += tile * 1.55) {
-      ctx.strokeStyle = r < tile * 4.8 ? 'rgba(45, 212, 191, 0.24)' : 'rgba(214, 180, 114, 0.16)';
-      ctx.lineWidth = r < tile * 4.8 ? 1.5 : 1.1;
-      ctx.setLineDash(r < tile * 4.8 ? [8, 5] : [4, 7]);
+      ctx.strokeStyle = r < tile * 4.8 ? 'rgba(253, 224, 71, 0.32)' : 'rgba(230, 184, 92, 0.19)';
+      ctx.lineWidth = r < tile * 4.8 ? 1.7 : 1.15;
+      ctx.setLineDash(r < tile * 4.8 ? [9, 5] : [4, 7]);
       ctx.beginPath();
       ctx.arc(ex, ey, r, 0, Math.PI * 2);
       ctx.stroke();
@@ -386,39 +391,65 @@ export function renderVaultWorld(ctx, state, mouse) {
     ctx.restore();
   }
 
-  // 6. RADIANT SOLAR OCULUS EXIT (luminous multi-layer beacon + sunburst rays visible even in tiny thumbnails!)
+  // 6. DOMINANT SOLAR OCULUS BEACON (blazing sun-temple focal point + crisp directional sunbeams into corridors!)
   {
     const ex = ox + (maze.exit.x + 0.5) * tile;
     const ey = oy + (maze.exit.y + 0.5) * tile;
-    const pulse = 1 + Math.sin(clock * 3.2) * 0.07;
+    const pulse = 1 + Math.sin(clock * 3.2) * 0.06;
     const locked = !maze.gateOpen;
 
     ctx.save();
-    // Wide outer atmospheric beacon glow (immediately draws eye at 768x480 and 256x160!)
-    const outerAura = ctx.createRadialGradient(ex, ey, tile * 0.15, ex, ey, tile * 2.25 * pulse);
-    outerAura.addColorStop(0, locked ? 'rgba(251, 191, 36, 0.92)' : 'rgba(254, 249, 195, 0.98)');
-    outerAura.addColorStop(0.24, locked ? 'rgba(245, 158, 11, 0.56)' : 'rgba(251, 191, 36, 0.72)');
-    outerAura.addColorStop(0.55, locked ? 'rgba(217, 119, 6, 0.24)' : 'rgba(20, 184, 166, 0.42)');
-    outerAura.addColorStop(1, 'rgba(20, 184, 166, 0)');
+    ctx.beginPath();
+    ctx.rect(ox, oy, boardW, boardH);
+    ctx.clip();
+
+    // Directional solar light shafts streaming outward from the Solar Oculus toward the corridors
+    // (subtle additive sunlit beams that anchor the Oculus visually without ever obscuring maze walls!)
+    const shaftAngles = [Math.PI, Math.PI - 0.34, Math.PI + 0.34, -Math.PI * 0.58, Math.PI * 0.58];
+    for (let s = 0; s < shaftAngles.length; s++) {
+      const baseAng = shaftAngles[s];
+      const len = tile * (s === 0 ? 4.4 : s <= 2 ? 3.5 : 2.6);
+      const spread = s === 0 ? 0.16 : 0.11;
+      const sx2 = ex + Math.cos(baseAng) * len;
+      const sy2 = ey + Math.sin(baseAng) * len;
+      const shaftGrad = ctx.createLinearGradient(ex, ey, sx2, sy2);
+      shaftGrad.addColorStop(0, locked ? 'rgba(251, 191, 36, 0.34)' : 'rgba(254, 243, 199, 0.42)');
+      shaftGrad.addColorStop(0.45, locked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(251, 191, 36, 0.18)');
+      shaftGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = shaftGrad;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex + Math.cos(baseAng - spread) * len, ey + Math.sin(baseAng - spread) * len);
+      ctx.lineTo(ex + Math.cos(baseAng + spread) * len, ey + Math.sin(baseAng + spread) * len);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Wide blazing solar corona halo (pure white-gold & molten amber — zero green lantern mud!)
+    const outerAura = ctx.createRadialGradient(ex, ey, tile * 0.12, ex, ey, tile * 2.65 * pulse);
+    outerAura.addColorStop(0, '#ffffff');
+    outerAura.addColorStop(0.16, locked ? 'rgba(253, 224, 71, 0.94)' : 'rgba(254, 249, 195, 0.98)');
+    outerAura.addColorStop(0.38, locked ? 'rgba(245, 158, 11, 0.58)' : 'rgba(251, 191, 36, 0.68)');
+    outerAura.addColorStop(0.68, locked ? 'rgba(180, 83, 9, 0.22)' : 'rgba(245, 158, 11, 0.26)');
+    outerAura.addColorStop(1, 'rgba(251, 191, 36, 0)');
     ctx.fillStyle = outerAura;
     ctx.beginPath();
-    ctx.arc(ex, ey, tile * 2.25 * pulse, 0, Math.PI * 2);
+    ctx.arc(ex, ey, tile * 2.65 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Live 8-ray compass sunburst & shockwave halo around Solar Oculus during gameplay
+    // Crisp 12-ray solar compass sunburst radiating from Oculus
     ctx.translate(ex, ey);
-    for (let r = 0; r < 8; r++) {
-      const ang = (Math.PI * 2 * r) / 8 + clock * 0.22;
-      const inner = tile * 0.42;
-      const outer = tile * (r % 2 === 0 ? 1.18 : 0.84) * pulse;
-      ctx.strokeStyle = locked
-        ? r % 2 === 0
-          ? 'rgba(253, 224, 71, 0.72)'
-          : 'rgba(245, 158, 11, 0.52)'
-        : r % 2 === 0
-          ? 'rgba(254, 243, 199, 0.85)'
-          : 'rgba(45, 212, 191, 0.72)';
-      ctx.lineWidth = r % 2 === 0 ? 2.6 : 1.7;
+    for (let r = 0; r < 12; r++) {
+      const ang = (Math.PI * 2 * r) / 12 + clock * 0.18;
+      const major = r % 3 === 0;
+      const inner = tile * 0.44;
+      const outer = tile * (major ? 1.55 : r % 2 === 0 ? 1.15 : 0.86) * pulse;
+      ctx.strokeStyle = major
+        ? 'rgba(255, 251, 235, 0.94)'
+        : locked
+          ? 'rgba(251, 191, 36, 0.70)'
+          : 'rgba(253, 224, 71, 0.84)';
+      ctx.lineWidth = major ? 3.2 : 1.9;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
@@ -426,69 +457,73 @@ export function renderVaultWorld(ctx, state, mouse) {
       ctx.stroke();
     }
 
-    // Outer luminous turquoise ring
-    ctx.strokeStyle = locked ? 'rgba(251, 191, 36, 0.65)' : 'rgba(94, 234, 212, 0.78)';
-    ctx.lineWidth = 2;
+    // Outer graduated brass astrolabe halo ring
+    ctx.strokeStyle = locked ? 'rgba(251, 191, 36, 0.72)' : 'rgba(254, 240, 138, 0.90)';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.62 * pulse, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.68 * pulse, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Rotating outer brass & turquoise astrolabe ring
+    // Rotating gilded solar astrolabe ring
     ctx.rotate(clock * 0.75);
-    ctx.strokeStyle = locked ? '#fbbf24' : PALETTE.exitOuter;
-    ctx.lineWidth = 3.6;
+    ctx.strokeStyle = locked ? '#f59e0b' : '#fde047';
+    ctx.lineWidth = 4;
     ctx.setLineDash([8, 4]);
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.41, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.44, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Inner molten-gold sun core
-    ctx.fillStyle = PALETTE.exitCore;
+    // Blazing molten-gold & white sun core
+    ctx.fillStyle = '#f59e0b';
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.27, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.31, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(0, 0, tile * 0.22, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, tile * 0.14, 0, Math.PI * 2);
+    ctx.arc(0, 0, tile * 0.13, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
     // Celebratory Solar Oculus burst & radiant sunburst rays on Victory!
     if (state.mode === 'finished') {
       ctx.save();
-      const burst = ctx.createRadialGradient(ex, ey, tile * 0.2, ex, ey, tile * 2.95);
-      burst.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
-      burst.addColorStop(0.32, 'rgba(251, 191, 36, 0.52)');
-      burst.addColorStop(0.68, 'rgba(20, 184, 166, 0.28)');
-      burst.addColorStop(1, 'rgba(20, 184, 166, 0)');
+      const burst = ctx.createRadialGradient(ex, ey, tile * 0.2, ex, ey, tile * 3.1);
+      burst.addColorStop(0, 'rgba(255, 251, 235, 0.96)');
+      burst.addColorStop(0.32, 'rgba(251, 191, 36, 0.56)');
+      burst.addColorStop(0.68, 'rgba(245, 158, 11, 0.26)');
+      burst.addColorStop(1, 'rgba(251, 191, 36, 0)');
       ctx.fillStyle = burst;
       ctx.beginPath();
-      ctx.arc(ex, ey, tile * 2.95, 0, Math.PI * 2);
+      ctx.arc(ex, ey, tile * 3.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Concentric golden shockwave rings + 12 sunlit celebration rays
+      // Concentric golden shockwave rings + 16 sunlit celebration rays
       ctx.translate(ex, ey);
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.8)';
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.88)';
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.arc(0, 0, tile * 0.92, 0, Math.PI * 2);
+      ctx.arc(0, 0, tile * 0.98, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(94, 234, 212, 0.65)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.arc(0, 0, tile * 1.48, 0, Math.PI * 2);
+      ctx.arc(0, 0, tile * 1.56, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      for (let r = 0; r < 12; r++) {
-        const ang = (Math.PI * 2 * r) / 12 + clock * 0.25;
+      for (let r = 0; r < 16; r++) {
+        const ang = (Math.PI * 2 * r) / 16 + clock * 0.25;
         const inner = tile * 0.52;
-        const outer = tile * (r % 2 === 0 ? 1.95 : 1.35);
-        ctx.strokeStyle = r % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(94, 234, 212, 0.62)';
-        ctx.lineWidth = r % 2 === 0 ? 2.8 : 1.8;
+        const outer = tile * (r % 2 === 0 ? 2.1 : 1.45);
+        ctx.strokeStyle = r % 2 === 0 ? 'rgba(255, 251, 235, 0.85)' : 'rgba(251, 191, 36, 0.72)';
+        ctx.lineWidth = r % 2 === 0 ? 3 : 1.8;
         ctx.beginPath();
         ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
         ctx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
@@ -568,14 +603,14 @@ export function renderVaultWorld(ctx, state, mouse) {
       return;
     }
 
-    // Standard beveled architectural stone wall (blueprint edge highlight stays crisp on unexplored cells!)
-    ctx.fillStyle = lit ? PALETTE.wallBevel : '#2c3d59';
+    // Royal Lapis-Obsidian masonry wall crowned with Burnished Solar-Gold architectural trim!
+    ctx.fillStyle = lit ? PALETTE.wallBevel : '#2a3d61';
     ctx.fillRect(rx, ry + bevelH, rw, rh);
-    ctx.fillStyle = lit ? PALETTE.wallTop : '#192538';
+    ctx.fillStyle = lit ? PALETTE.wallTop : '#16233d';
     ctx.fillRect(rx, ry, rw, rh);
-    // Crisp top specular highlight edge for instant figure-ground readability
-    ctx.fillStyle = lit ? PALETTE.wallTopHighlight : 'rgba(136, 178, 222, 0.36)';
-    ctx.fillRect(rx + 1, ry + 1, rw - 2, 2);
+    // Crisp burnished solar-gold crown highlight along explored walls (gilded bronze on unexplored)
+    ctx.fillStyle = lit ? 'rgba(240, 196, 102, 0.85)' : 'rgba(217, 174, 88, 0.34)';
+    ctx.fillRect(rx + 1, ry + 1, rw - 2, lit ? 2.4 : 1.6);
   }
 
   for (let y = 0; y < maze.rows; y++) {
@@ -619,21 +654,21 @@ export function renderVaultWorld(ctx, state, mouse) {
     const ex = ox + (maze.exit.x + 0.5) * tile;
     const ey = oy + (maze.exit.y + 0.5) * tile;
     const locked = !maze.gateOpen;
-    const badgeText = locked ? 'SEALED EXIT' : 'EXIT';
+    const badgeText = locked ? 'SEALED EXIT' : 'SOLAR EXIT';
     ctx.save();
     ctx.font = '900 12px system-ui, sans-serif';
     const tw = ctx.measureText(badgeText).width + 18;
     // Flip below the orb when exit sits on row 0 so the badge never clips the top frame!
-    const badgeY = maze.exit.y === 0 ? ey + tile * 0.66 : ey - tile * 0.66;
+    const badgeY = maze.exit.y === 0 ? ey + tile * 0.7 : ey - tile * 0.7;
     const bx = Math.max(ox + 4, Math.min(ox + boardW - tw - 4, ex - tw / 2));
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = locked ? 'rgba(120, 53, 15, 0.96)' : 'rgba(13, 128, 118, 0.98)';
-    drawRoundedRect(ctx, bx, badgeY - 10.5, tw, 21, 5);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = locked ? 'rgba(120, 53, 15, 0.96)' : 'rgba(180, 106, 14, 0.98)';
+    drawRoundedRect(ctx, bx, badgeY - 11, tw, 22, 5);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#fffbeb';
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';

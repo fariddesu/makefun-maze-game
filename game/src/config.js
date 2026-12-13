@@ -9,49 +9,49 @@ export const VIEWPORT = {
 };
 
 export const PALETTE = {
-  // Architectural sunlit limestone & deep slate-indigo contrast (high thumbnail legibility)
-  voidBg: '#121824',
-  wallTop: '#243044',
-  wallTopHighlight: '#364661',
-  wallBevel: '#465874',
-  wallShadow: '#0d131d',
-  crackedWall: '#7a583b',
-  crackedGlow: '#f2b857',
+  // Monumental Solar Observatory palette: Royal Lapis-Obsidian walls with Burnished Solar-Gold trim & Sunlit Alabaster corridors
+  voidBg: '#101829',
+  wallTop: '#1d2b45',
+  wallTopHighlight: '#e6b85c',
+  wallBevel: '#3c4f73',
+  wallShadow: '#090e1a',
+  crackedWall: '#9a6428',
+  crackedGlow: '#fde047',
 
-  floorLit: '#efe4cc',
-  floorLitAlt: '#e6d8bc',
-  floorVisited: '#d9c8a6',
-  floorGlimpsed: '#6e7684',
-  floorFog: '#171f2e',
+  floorLit: '#f7ebd0',
+  floorLitAlt: '#efe0be',
+  floorVisited: '#fdf4dc',
+  floorGlimpsed: '#6c7c99',
+  floorFog: '#17233b',
   floorDeadEndTint: '#d6a485',
   floorCollapsed: '#473c36',
 
-  // Focal Exit colors — exclusively reserved for the Solar Oculus & Relays
-  exitOuter: '#14b8a6',
-  exitCore: '#fbbf24',
-  exitGlow: '#fde68a',
+  // Focal Exit colors — radiant White-Gold Solar Oculus with Turquoise Astrolabe Jewel
+  exitOuter: '#fbbf24',
+  exitCore: '#fef08a',
+  exitGlow: '#fffbeb',
 
   // Player & Tools
-  playerBody: '#1e3a5f',
-  playerMantle: '#d9534f',
-  playerGold: '#f59e0b',
-  threadCrimson: '#d9483b',
+  playerBody: '#1b355c',
+  playerMantle: '#d9483b',
+  playerGold: '#fbbf24',
+  threadCrimson: '#dc2626',
   optimalGold: '#0f9d8a',
-  prismRay: '#ffd166',
+  prismRay: '#fde047',
   pinBrass: '#f59e0b',
   mirrorCyan: '#2dd4bf',
   umbraPurple: '#1e132d',
 
-  // Cartographer's Folio (vellum & brass side panel)
-  folioFrame: '#29221c',
-  folioBrass: '#c79a4b',
-  folioBrassBright: '#ecd08c',
-  vellumBg: '#f3e8cf',
-  vellumGrid: '#dfd0af',
-  vellumUnseen: '#cfc09e',
-  vellumWall: '#2b3446',
-  vellumInk: '#3d2c1e',
-  vellumDanger: '#b83b2d',
+  // Cartographer's Folio (rich gilded brass & sunlit vellum side panel)
+  folioFrame: '#1f1b16',
+  folioBrass: '#d9a441',
+  folioBrassBright: '#f6d884',
+  vellumBg: '#f7eed7',
+  vellumGrid: '#e3d2ab',
+  vellumUnseen: '#cbb589',
+  vellumWall: '#1e2c47',
+  vellumInk: '#2f2214',
+  vellumDanger: '#b91c1c',
 };
 
 export const DIRS = [

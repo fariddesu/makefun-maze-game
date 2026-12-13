@@ -24,45 +24,58 @@ export function renderCartographerFolio(ctx, state) {
   ctx.lineTo(panelX + 1, panelY + panelH);
   ctx.stroke();
 
-  // Inner aged vellum parchment sheet
-  const pad = 16;
+  // Inner gilded solar vellum parchment sheet with bold brass double-frame
+  const pad = 14;
   const sheetX = panelX + pad;
-  const sheetY = panelY + 14;
+  const sheetY = panelY + 12;
   const sheetW = panelW - pad * 2;
-  const sheetH = panelH - 28;
+  const sheetH = panelH - 24;
 
   const vGrad = ctx.createLinearGradient(sheetX, sheetY, sheetX + sheetW, sheetY + sheetH);
-  vGrad.addColorStop(0, '#f6ecd5');
-  vGrad.addColorStop(1, '#e8d8b5');
+  vGrad.addColorStop(0, '#fbf3dd');
+  vGrad.addColorStop(1, '#ecd9ad');
   ctx.fillStyle = vGrad;
   ctx.beginPath();
-  ctx.roundRect(sheetX, sheetY, sheetW, sheetH, 8);
+  ctx.roundRect(sheetX, sheetY, sheetW, sheetH, 9);
   ctx.fill();
-  ctx.strokeStyle = '#9c783c';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = PALETTE.folioBrassBright;
+  ctx.lineWidth = 2.6;
   ctx.stroke();
 
   // Inner ornamental hairline border
-  ctx.strokeStyle = 'rgba(130, 96, 48, 0.35)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(156, 112, 38, 0.42)';
+  ctx.lineWidth = 1.2;
   ctx.strokeRect(sheetX + 6, sheetY + 6, sheetW - 12, sheetH - 12);
 
-  // Folio Header
-  ctx.fillStyle = PALETTE.vellumInk;
-  ctx.font = '800 14px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText("CARTOGRAPHER'S FOLIO", sheetX + sheetW / 2, sheetY + 26);
+  // Prominent Lapis & Solar-Gold Header Plate (instantly legible at 768x480 thumbnail scale!)
+  const hdrX = sheetX + 12;
+  const hdrY = sheetY + 11;
+  const hdrW = sheetW - 24;
+  const hdrH = 46;
+  ctx.fillStyle = '#18253f';
+  ctx.beginPath();
+  ctx.roundRect(hdrX, hdrY, hdrW, hdrH, 6);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.folioBrassBright;
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
 
-  ctx.fillStyle = '#7c5d36';
-  ctx.font = '600 11px system-ui, sans-serif';
-  ctx.fillText(`WING ${state.wing.code} · ${state.wing.name.toUpperCase()}`, sheetX + sheetW / 2, sheetY + 43);
+  ctx.fillStyle = '#fef08a';
+  ctx.font = '900 16px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText("CARTOGRAPHER'S FOLIO", sheetX + sheetW / 2, hdrY + 22);
+
+  ctx.fillStyle = '#e6c475';
+  ctx.font = '700 11px system-ui, sans-serif';
+  ctx.fillText(`WING ${state.wing.code} · ${state.wing.name.toUpperCase()}`, sheetX + sheetW / 2, hdrY + 38);
 
   // Map viewport on vellum (fills as you go!)
-  const mapPadX = 16;
+  const mapPadX = 14;
   const mapBoxX = sheetX + mapPadX;
-  const mapBoxY = sheetY + 56;
+  const mapBoxY = sheetY + 64;
   const mapBoxW = sheetW - mapPadX * 2;
-  const mapBoxH = 264;
+  const mapBoxH = 256;
 
   // Uncharted parchment chart grid background (clear contrast against bright charted corridors!)
   ctx.fillStyle = '#c4b18a';
@@ -250,21 +263,25 @@ export function renderCartographerFolio(ctx, state) {
     ctx.stroke();
   }
 
-  // Exit Solar Oculus Beacon on Folio (always faintly charted as goal bearing!)
+  // Exit Solar Oculus Beacon on Folio (radiant solar-gold emblem matching main viewport!)
   {
     const ex = mx0 + (maze.exit.x + 0.5) * cellSize;
     const ey = my0 + (maze.exit.y + 0.5) * cellSize;
     ctx.save();
-    ctx.fillStyle = '#0d9488';
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.34)';
     ctx.beginPath();
-    ctx.arc(ex, ey, Math.max(4.5, cellSize * 0.34), 0, Math.PI * 2);
+    ctx.arc(ex, ey, Math.max(8, cellSize * 0.62), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.strokeStyle = '#18253f';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(ex, ey, Math.max(5, cellSize * 0.38), 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#fef3c7';
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(ex, ey, Math.max(2, cellSize * 0.14), 0, Math.PI * 2);
+    ctx.arc(ex, ey, Math.max(2.2, cellSize * 0.16), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -288,29 +305,44 @@ export function renderCartographerFolio(ctx, state) {
     return;
   }
 
-  // Map Completion Progress Bar
+  // High-Contrast Map Progress Block (bold title, large percentage & solar-gold fill for 768x480 thumbnails!)
   const pct = getMapCompletionPct(carto);
-  const barY = mapBoxY + mapBoxH + 16;
-  ctx.fillStyle = PALETTE.vellumInk;
-  ctx.font = '700 11px system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('MAP CHARTED', mapBoxX, barY);
-  ctx.textAlign = 'right';
-  ctx.fillText(`${pct}% (${carto.mappedCount}/${carto.totalCells})`, mapBoxX + mapBoxW, barY);
-
-  ctx.fillStyle = '#cbb890';
+  const barY = mapBoxY + mapBoxH + 10;
+  ctx.fillStyle = '#18253f';
   ctx.beginPath();
-  ctx.roundRect(mapBoxX, barY + 6, mapBoxW, 10, 5);
+  ctx.roundRect(mapBoxX, barY, mapBoxW, 44, 6);
   ctx.fill();
-  ctx.fillStyle = '#0f766e';
+  ctx.strokeStyle = PALETTE.folioBrass;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '800 12px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('MAP CHARTED', mapBoxX + 10, barY + 17);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 14px ui-monospace, SFMono-Regular, Consolas, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${pct}% (${carto.mappedCount}/${carto.totalCells})`, mapBoxX + mapBoxW - 10, barY + 18);
+
+  ctx.fillStyle = '#0d1526';
   ctx.beginPath();
-  ctx.roundRect(mapBoxX, barY + 6, Math.max(6, (mapBoxW * pct) / 100), 10, 5);
+  ctx.roundRect(mapBoxX + 10, barY + 25, mapBoxW - 20, 12, 6);
+  ctx.fill();
+  const progGrad = ctx.createLinearGradient(mapBoxX + 10, 0, mapBoxX + mapBoxW - 10, 0);
+  progGrad.addColorStop(0, '#d97706');
+  progGrad.addColorStop(1, '#fde047');
+  ctx.fillStyle = progGrad;
+  ctx.beginPath();
+  ctx.roundRect(mapBoxX + 10, barY + 25, Math.max(10, ((mapBoxW - 20) * pct) / 100), 12, 6);
   ctx.fill();
 
   // Live Brass Compass Rose & Dead-End Acoustic Gauge
-  const compassY = barY + 84;
+  const compassY = barY + 102;
   const compassX = sheetX + 74;
-  const cRad = 42;
+  const cRad = 40;
 
   ctx.save();
   ctx.fillStyle = '#25201a';
@@ -342,7 +374,7 @@ export function renderCartographerFolio(ctx, state) {
   ctx.translate(compassX, compassY);
   ctx.rotate(trueBearing + quiver);
 
-  ctx.fillStyle = deadEndSignal.active ? '#dc2626' : '#0f766e';
+  ctx.fillStyle = deadEndSignal.active ? '#dc2626' : '#d97706';
   ctx.beginPath();
   ctx.moveTo(cRad - 10, 0);
   ctx.lineTo(0, -6);
@@ -373,8 +405,8 @@ export function renderCartographerFolio(ctx, state) {
   ctx.font = '800 11px system-ui, sans-serif';
   ctx.fillText('OCULUS BEARING', infoX, compassY - 22);
 
-  ctx.fillStyle = '#0f766e';
-  ctx.font = '800 18px system-ui, sans-serif';
+  ctx.fillStyle = '#b45309';
+  ctx.font = '900 18px system-ui, sans-serif';
   ctx.fillText(`${Math.max(0, distSteps)} steps`, infoX, compassY - 2);
 
   ctx.fillStyle = deadEndSignal.active ? '#b91c1c' : '#574631';
@@ -401,7 +433,7 @@ export function renderCartographerFolio(ctx, state) {
   ctx.stroke();
 
   const legendItems = [
-    { color: '#0d9488', ring: '#f59e0b', label: 'Solar Oculus Exit' },
+    { color: '#f59e0b', ring: '#18253f', label: 'Solar Oculus Exit' },
     { color: PALETTE.threadCrimson, label: 'Ariadne Trail' },
     { color: '#b45309', label: 'Cracked Wall (Chisel)' },
     { color: PALETTE.vellumDanger, cross: true, label: 'Marked Dead End' },

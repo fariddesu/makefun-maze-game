@@ -13,24 +13,42 @@ export function formatRunTime(seconds) {
 export function renderHudAndOverlays(ctx, state, audioMuted) {
   const buttons = [];
 
-  // ---- TOP HUD BAR ----
-  ctx.fillStyle = '#131a29';
+  // ---- TOP HUD BAR (Royal Lapis & Burnished Solar-Gold Observatory Crest) ----
+  ctx.fillStyle = '#111b30';
   ctx.fillRect(0, 0, VIEWPORT.width, VIEWPORT.hudHeight);
-  ctx.fillStyle = PALETTE.folioBrass;
-  ctx.fillRect(0, VIEWPORT.hudHeight - 2, VIEWPORT.width, 2);
+  ctx.fillStyle = PALETTE.folioBrassBright;
+  ctx.fillRect(0, VIEWPORT.hudHeight - 2.5, VIEWPORT.width, 2.5);
+
+  // Mini Solar Crest emblem beside title
+  ctx.save();
+  ctx.translate(22, 32);
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 1.6;
+  for (let r = 0; r < 8; r++) {
+    const a = (Math.PI * 2 * r) / 8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 9.5, Math.sin(a) * 9.5);
+    ctx.lineTo(Math.cos(a) * 13, Math.sin(a) * 13);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   // Title Emblem
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = '900 18px Georgia, serif';
-  ctx.fillText('SOLSTICE VAULT', 18, 28);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 11px system-ui, sans-serif';
-  ctx.fillText(`SEED #${state.baseSeed % 100000}`, 18, 46);
+  ctx.fillStyle = '#fde047';
+  ctx.font = '900 17px Georgia, serif';
+  ctx.fillText('SOLSTICE VAULT', 40, 29);
+  ctx.fillStyle = '#d4b46a';
+  ctx.font = '700 10.5px system-ui, sans-serif';
+  ctx.fillText(`SOLAR OBSERVATORY · #${state.baseSeed % 100000}`, 40, 46);
 
   // Wing Selector Pills (I - V)
-  const wingStartX = 204;
+  const wingStartX = 212;
   WINGS.forEach((w, i) => {
     const bx = wingStartX + i * 36;
     const by = 16;
